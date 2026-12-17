@@ -208,31 +208,68 @@
         }
         #tm-book-overlay:fullscreen #tm-book-stage,
         #tm-book-overlay.tm-pseudo-fullscreen #tm-book-stage {
-            width: 98vw;
-            height: 90vh;
-            height: 90dvh;
+            width: 96vw;
+            height: 95vh;
+            height: 95dvh;
             max-width: none;
         }
 
-        #tm-book-close {
+        .tm-edge-zone {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 14vw;
+            min-width: 48px;
+            max-width: 180px;
+            z-index: 25;
+            cursor: pointer;
+            background: transparent;
+            transition: background 0.18s ease;
+        }
+        .tm-edge-zone.left-zone {
+            left: 0;
+        }
+        .tm-edge-zone.right-zone {
+            right: 0;
+        }
+        .tm-edge-zone.left-zone:hover:not(.disabled) {
+            background: linear-gradient(to right, rgba(24, 119, 242, 0.09), transparent);
+        }
+        .tm-edge-zone.right-zone:hover:not(.disabled) {
+            background: linear-gradient(to left, rgba(24, 119, 242, 0.09), transparent);
+        }
+        .tm-edge-zone.disabled {
+            cursor: default;
+            opacity: 0.25;
+        }
+
+        .tm-right-dock {
             position: fixed;
             top: max(12px, env(safe-area-inset-top));
             right: max(14px, env(safe-area-inset-right));
-            width: 36px;
-            height: 36px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000000;
+        }
+
+        #tm-book-close {
+            width: 40px;
+            height: 40px;
             padding: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(25, 28, 34, 0.55);
-            color: rgba(255, 255, 255, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(25, 28, 34, 0.78);
+            color: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 50%;
-            font-size: 18px;
+            font-size: 20px;
             line-height: 1;
             cursor: pointer;
-            z-index: 1000000;
             transition: all 0.22s ease;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
         }
         #tm-book-close:hover {
             background: #e74c3c;
@@ -243,14 +280,15 @@
 
         #tm-book-stage {
             position: relative;
-            width: 94vw;
-            height: 82vh;
-            height: 82dvh;
-            max-width: 1400px;
+            width: 92vw;
+            height: 92vh;
+            height: 92dvh;
+            max-width: 1440px;
             display: flex;
             align-items: center;
             justify-content: center;
             perspective: 3200px;
+            z-index: 10;
         }
         .tm-book-spread {
             display: flex;
@@ -345,50 +383,108 @@
         .tm-leaf-curve-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 
         #tm-book-controls {
-            margin-top: 8px;
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: 6px 10px;
+            gap: 10px;
             color: #fff;
             font-size: 13px;
-            z-index: 30;
-            max-width: 98vw;
+            background: rgba(24, 27, 33, 0.84);
+            backdrop-filter: blur(6px);
+            padding: 10px 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
         }
         #tm-book-controls button {
+            width: 40px;
+            height: 38px;
+            padding: 0;
             background: #2c2f36;
             color: #fff;
             border: 1px solid #4a4f5a;
-            padding: 7px 12px;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 13px;
-            transition: background 0.15s;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, border-color 0.15s;
         }
-        #tm-book-controls button:hover:not(:disabled) { background: #1877f2; border-color: #1877f2; }
-        #tm-book-controls button:disabled { opacity: 0.35; cursor: not-allowed; }
-        #tm-book-controls button.tm-chapter-btn { background: #23272e; border-color: #3f4654; color: #dce3f0; }
-        #tm-book-controls button#tm-btn-fullscreen.active { background: #1877f2; border-color: #4f9cf9; }
+        #tm-book-controls button:hover:not(:disabled) {
+            background: #1877f2;
+            border-color: #1877f2;
+        }
+        #tm-book-controls button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        #tm-book-controls button.tm-chapter-btn {
+            background: #23272e;
+            border-color: #3f4654;
+            color: #dce3f0;
+        }
+        #tm-book-controls button#tm-btn-fullscreen.active {
+            background: #1877f2;
+            border-color: #4f9cf9;
+        }
 
-        .tm-controls-divider { width: 1px; height: 20px; background: #3a3f4a; }
         .tm-page-jump-wrap {
-            display: inline-flex; align-items: center; gap: 5px;
-            background: #1f2228; border: 1px solid #3c414b; border-radius: 6px; padding: 3px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: #17191e;
+            border: 1px solid #3c414b;
+            border-radius: 8px;
+            padding: 5px 4px;
+            width: 40px;
         }
         #tm-page-input {
-            width: 44px; background: #121316; color: #fff; border: 1px solid #525866;
-            border-radius: 4px; padding: 3px 5px; text-align: center; font-size: 13px; font-weight: bold; outline: none;
+            width: 34px;
+            height: 24px;
+            background: #121316;
+            color: #fff;
+            border: 1px solid #525866;
+            border-radius: 5px;
+            padding: 2px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            outline: none;
         }
         #tm-page-input:focus { border-color: #1877f2; }
         #tm-page-input::-webkit-outer-spin-button, #tm-page-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         #tm-page-input[type=number] { -moz-appearance: textfield; }
-        #tm-page-total { color: #cbd2df; font-weight: 600; }
+        #tm-page-total {
+            color: #aeb6c4;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1;
+        }
 
         @media (max-width: 600px) {
-            .tm-controls-divider { display: none; }
-            #tm-book-controls button { padding: 6px 9px; font-size: 12px; }
+            .tm-right-dock {
+                gap: 12px;
+            }
+            #tm-book-controls {
+                gap: 8px;
+                padding: 8px 6px;
+            }
+            #tm-book-controls button {
+                width: 36px;
+                height: 34px;
+                font-size: 14px;
+            }
+            .tm-page-jump-wrap {
+                width: 36px;
+            }
+            #tm-page-input {
+                width: 30px;
+                height: 22px;
+                font-size: 11px;
+            }
         }
     </style>
 </head>
@@ -675,6 +771,15 @@
                 const overlay = document.createElement('div');
                 overlay.id = 'tm-book-overlay';
 
+                const leftEdgeZone = document.createElement('div');
+                leftEdgeZone.className = 'tm-edge-zone left-zone';
+
+                const rightEdgeZone = document.createElement('div');
+                rightEdgeZone.className = 'tm-edge-zone right-zone';
+
+                const rightDock = document.createElement('div');
+                rightDock.className = 'tm-right-dock';
+
                 const closeBtn = document.createElement('button');
                 closeBtn.id = 'tm-book-close';
                 closeBtn.type = 'button';
@@ -705,13 +810,11 @@
                 btnPrevChap.textContent = '⏮';
                 btnPrevChap.disabled = meta.chapter <= 1;
 
-                const div1 = document.createElement('div');
-                div1.className = 'tm-controls-divider';
-
-                const btnPrev = document.createElement('button');
-                btnPrev.id = 'tm-btn-prev';
-                btnPrev.type = 'button';
-                btnPrev.textContent = '❮';
+                const btnNextChap = document.createElement('button');
+                btnNextChap.id = 'tm-btn-next-chap';
+                btnNextChap.className = 'tm-chapter-btn';
+                btnNextChap.type = 'button';
+                btnNextChap.textContent = '⏭';
 
                 const jumpWrap = document.createElement('div');
                 jumpWrap.className = 'tm-page-jump-wrap';
@@ -724,35 +827,18 @@
 
                 const pageTotal = document.createElement('span');
                 pageTotal.id = 'tm-page-total';
-                pageTotal.textContent = `/ ${images.length}`;
+                pageTotal.textContent = `/${images.length}`;
 
-                jumpWrap.appendChild(pageInput);
-                jumpWrap.appendChild(pageTotal);
-
-                const btnNext = document.createElement('button');
-                btnNext.id = 'tm-btn-next';
-                btnNext.type = 'button';
-                btnNext.textContent = '❯';
-
-                const div2 = document.createElement('div');
-                div2.className = 'tm-controls-divider';
-
-                const btnNextChap = document.createElement('button');
-                btnNextChap.id = 'tm-btn-next-chap';
-                btnNextChap.className = 'tm-chapter-btn';
-                btnNextChap.type = 'button';
-                btnNextChap.textContent = '⏭';
-
-                const div3 = document.createElement('div');
-                div3.className = 'tm-controls-divider';
+                jumpWrap.append(pageInput, pageTotal);
 
                 const btnFullscreen = document.createElement('button');
                 btnFullscreen.id = 'tm-btn-fullscreen';
                 btnFullscreen.type = 'button';
                 btnFullscreen.textContent = '⛶';
 
-                controls.append(btnPrevChap, div1, btnPrev, jumpWrap, btnNext, div2, btnNextChap, div3, btnFullscreen);
-                overlay.append(closeBtn, stage, controls);
+                controls.append(btnPrevChap, btnNextChap, jumpWrap, btnFullscreen);
+                rightDock.append(closeBtn, controls);
+                overlay.append(leftEdgeZone, rightEdgeZone, stage, rightDock);
                 document.body.appendChild(overlay);
 
                 const prevOverflow = document.body.style.overflow;
@@ -845,8 +931,10 @@
                 function hasBackwardPages() { return spreadIndex > 0; }
 
                 function updateControls() {
-                    btnPrev.disabled = !hasBackwardPages();
-                    btnNext.disabled = !hasForwardPages();
+                    const canBack = hasBackwardPages();
+                    const canNext = hasForwardPages();
+                    leftEdgeZone.classList.toggle('disabled', !canBack);
+                    rightEdgeZone.classList.toggle('disabled', !canNext);
                     if (document.activeElement !== pageInput) pageInput.value = String(getOddPageNumber(spreadIndex));
                 }
 
@@ -862,8 +950,8 @@
                     leftSlot.textContent = '';
                     rightSlot.textContent = '';
                     const { rightIdx, leftIdx } = getPairForSpread(spreadIndex);
-                    if (rightIdx >= 0 && images[rightIdx]) rightSlot.appendChild(createPageEl('right', rightIdx, stepBackward));
-                    if (leftIdx >= 0 && images[leftIdx]) leftSlot.appendChild(createPageEl('left', leftIdx, stepForward));
+                    if (rightIdx >= 0 && images[rightIdx]) rightSlot.appendChild(createPageEl('right', rightIdx, stepForward));
+                    if (leftIdx >= 0 && images[leftIdx]) leftSlot.appendChild(createPageEl('left', leftIdx, stepBackward));
                     updateControls();
                 }
 
@@ -886,8 +974,8 @@
 
                     leftSlot.textContent = '';
                     rightSlot.textContent = '';
-                    if (underLeftIdx >= 0 && images[underLeftIdx]) leftSlot.appendChild(createPageEl('left', underLeftIdx, stepForward));
-                    if (underRightIdx >= 0 && images[underRightIdx]) rightSlot.appendChild(createPageEl('right', underRightIdx, stepBackward));
+                    if (underLeftIdx >= 0 && images[underLeftIdx]) leftSlot.appendChild(createPageEl('left', underLeftIdx, stepBackward));
+                    if (underRightIdx >= 0 && images[underRightIdx]) rightSlot.appendChild(createPageEl('right', underRightIdx, stepForward));
 
                     const leaf = document.createElement('div');
                     leaf.className = `tm-flip-leaf ${isNext ? 'flip-left-to-right' : 'flip-right-to-left'}`;
@@ -955,6 +1043,16 @@
                     overlay.remove();
                 }
 
+                leftEdgeZone.addEventListener('click', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    stepBackward();
+                });
+
+                rightEdgeZone.addEventListener('click', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    stepForward();
+                });
+
                 btnPrevChap.addEventListener('click', (e) => {
                     e.preventDefault(); e.stopPropagation();
                     if (meta.chapter > 1) {
@@ -991,8 +1089,6 @@
                     else if (e.key === 'Escape') closeReader();
                 }
 
-                btnNext.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); stepForward(); });
-                btnPrev.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); stepBackward(); });
                 closeBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); closeReader(); });
 
                 document.addEventListener('keydown', handleKey, true);
