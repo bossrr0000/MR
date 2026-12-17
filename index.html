@@ -276,11 +276,6 @@
             color: #ffffff;
             border-color: rgba(255, 255, 255, 0.28);
         }
-        #tm-btn-fullscreen.active {
-            background: #1877f2;
-            color: #ffffff;
-            border-color: #4f9cf9;
-        }
 
         .tm-dock-menu {
             display: none;
@@ -929,12 +924,8 @@
                     }
                 });
 
-                function isFullscreenActive() {
-                    return Boolean(document.fullscreenElement || document.webkitFullscreenElement || overlay.classList.contains('tm-pseudo-fullscreen'));
-                }
-
                 function syncFullscreenButton() {
-                    btnFullscreen.classList.toggle('active', isFullscreenActive());
+                    btnFullscreen.classList.remove('active');
                 }
 
                 async function toggleFullscreen() {
@@ -942,27 +933,25 @@
                         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
                             if (overlay.requestFullscreen) {
                                 await overlay.requestFullscreen();
-                                syncFullscreenButton();
-                                return;
                             } else if (overlay.webkitRequestFullscreen) {
                                 overlay.webkitRequestFullscreen();
-                                syncFullscreenButton();
-                                return;
+                            } else {
+                                overlay.classList.toggle('tm-pseudo-fullscreen');
                             }
                         } else {
                             if (document.exitFullscreen) {
                                 await document.exitFullscreen();
-                                syncFullscreenButton();
-                                return;
                             } else if (document.webkitExitFullscreen) {
                                 document.webkitExitFullscreen();
-                                syncFullscreenButton();
-                                return;
+                            } else {
+                                overlay.classList.remove('tm-pseudo-fullscreen');
                             }
                         }
-                    } catch {}
-                    overlay.classList.toggle('tm-pseudo-fullscreen');
+                    } catch {
+                        overlay.classList.toggle('tm-pseudo-fullscreen');
+                    }
                     syncFullscreenButton();
+                    btnFullscreen.blur();
                 }
 
                 function exitFullscreenIfNeeded() {
