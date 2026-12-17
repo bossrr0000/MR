@@ -34,18 +34,23 @@
             width: 92%;
             max-width: 580px;
             background: #1f2228;
-            padding: 22px;
+            padding: 20px;
             border-radius: 12px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             border: 1px solid #30363d;
         }
-        .input-group {
+        .input-row {
             display: flex;
-            flex-wrap: wrap;
+            align-items: stretch;
             gap: 10px;
         }
+        .search-box-wrap {
+            position: relative;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
         #url-input {
-            flex: 1 1 240px;
+            width: 100%;
             padding: 12px 14px;
             border-radius: 8px;
             border: 1px solid #4a4f5a;
@@ -53,10 +58,72 @@
             color: #fff;
             font-size: 14px;
             outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
-        #url-input:focus { border-color: #1877f2; }
+        #url-input:focus {
+            border-color: #1877f2;
+            box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.2);
+        }
+        #url-input.error-shake {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+        }
+
+        .history-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #181a1f;
+            border: 1px solid #3b404c;
+            border-radius: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 50;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+        }
+        .history-dropdown.open { display: block; }
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 12px;
+            font-size: 13px;
+            color: #d1d5db;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.15s, color 0.15s;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-item:hover {
+            background: #252932;
+            color: #ffffff;
+        }
+        .history-item-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+        .history-item-del {
+            background: transparent;
+            border: none;
+            color: #7c8494;
+            font-size: 13px;
+            line-height: 1;
+            padding: 2px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .history-item-del:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
         #load-btn {
-            padding: 12px 20px;
+            padding: 0 20px;
             background: #1877f2;
             color: #fff;
             border: none;
@@ -64,12 +131,59 @@
             font-weight: bold;
             font-size: 14px;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s, transform 0.15s;
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 74px;
         }
-        #load-btn:hover { background: #1463cc; }
-        #load-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        #status-msg { font-size: 13px; color: #f59e0b; min-height: 18px; margin-top: 10px; text-align: center; }
+        #load-btn:hover:not(:disabled) { background: #1463cc; }
+        #load-btn:active:not(:disabled) { transform: scale(0.97); }
+        #load-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .btn-spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin360 0.75s linear infinite;
+            display: none;
+        }
+        #load-btn.is-loading .btn-spinner { display: inline-block; }
+
+        @keyframes spin360 {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-wrap {
+            width: 100%;
+            height: 4px;
+            background: #121316;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 12px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .progress-wrap.visible { opacity: 1; }
+        .progress-bar {
+            height: 100%;
+            width: 10%;
+            background: linear-gradient(90deg, #1877f2, #4f9cf9);
+            border-radius: 999px;
+            transition: width 0.2s ease;
+        }
+        .progress-bar.indeterminate {
+            width: 38%;
+            animation: slideBar 1.05s ease-in-out infinite;
+        }
+        @keyframes slideBar {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(320%); }
+        }
 
         #tm-book-overlay {
             position: fixed;
@@ -281,11 +395,19 @@
 <body>
 
     <div id="loader-ui">
-        <div class="input-group">
-            <input type="text" id="url-input" autocomplete="off">
-            <button id="load-btn" type="button">OK</button>
+        <div class="input-row">
+            <div class="search-box-wrap">
+                <input type="text" id="url-input" autocomplete="off">
+                <div class="history-dropdown" id="history-dropdown"></div>
+            </div>
+            <button id="load-btn" type="button">
+                <span class="btn-spinner"></span>
+                <span class="btn-label">OK</span>
+            </button>
         </div>
-        <div id="status-msg"></div>
+        <div class="progress-wrap" id="progress-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
     </div>
 
     <script>
@@ -293,9 +415,114 @@
             'use strict';
 
             const MAX_PAGES_LIMIT = 300;
+            const HISTORY_KEY = 'br_recent_urls_v1';
+            const MAX_HISTORY = 30;
+
             const urlInput = document.getElementById('url-input');
+            const dropdown = document.getElementById('history-dropdown');
             const loadBtn = document.getElementById('load-btn');
-            const statusMsg = document.getElementById('status-msg');
+            const btnLabel = loadBtn.querySelector('.btn-label');
+            const progressWrap = document.getElementById('progress-wrap');
+            const progressBar = document.getElementById('progress-bar');
+
+            function loadHistory() {
+                try {
+                    const raw = localStorage.getItem(HISTORY_KEY);
+                    const parsed = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(parsed) ? parsed.filter(u => typeof u === 'string' && u.trim() !== '') : [];
+                } catch {
+                    return [];
+                }
+            }
+
+            function writeHistory(list) {
+                try {
+                    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY)));
+                } catch {}
+            }
+
+            function saveUrlToHistory(urlStr) {
+                const clean = urlStr.trim();
+                if (!clean) return;
+                const next = [clean, ...loadHistory().filter(u => u !== clean)];
+                writeHistory(next);
+                renderDropdown();
+            }
+
+            function removeUrlFromHistory(urlStr) {
+                const next = loadHistory().filter(u => u !== urlStr);
+                writeHistory(next);
+                renderDropdown();
+            }
+
+            function renderDropdown() {
+                const filterText = urlInput.value.trim().toLowerCase();
+                const items = loadHistory().filter(u => !filterText || u.toLowerCase().includes(filterText));
+                dropdown.textContent = '';
+
+                if (items.length === 0) {
+                    dropdown.classList.remove('open');
+                    return;
+                }
+
+                items.forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'history-item';
+
+                    const label = document.createElement('span');
+                    label.className = 'history-item-text';
+                    label.textContent = item;
+                    label.addEventListener('click', () => {
+                        urlInput.value = item;
+                        dropdown.classList.remove('open');
+                        urlInput.focus();
+                    });
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'history-item-del';
+                    delBtn.type = 'button';
+                    delBtn.textContent = '✕';
+                    delBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        removeUrlFromHistory(item);
+                    });
+
+                    row.append(label, delBtn);
+                    dropdown.appendChild(row);
+                });
+
+                if (document.activeElement === urlInput) {
+                    dropdown.classList.add('open');
+                }
+            }
+
+            function triggerInputError() {
+                urlInput.classList.remove('error-shake');
+                void urlInput.offsetWidth;
+                urlInput.classList.add('error-shake');
+                setTimeout(() => urlInput.classList.remove('error-shake'), 450);
+            }
+
+            function setLoadingState(active, percent = null) {
+                loadBtn.disabled = active;
+                loadBtn.classList.toggle('is-loading', active);
+                btnLabel.textContent = active ? '...' : 'OK';
+
+                if (active) {
+                    progressWrap.classList.add('visible');
+                    if (typeof percent === 'number') {
+                        progressBar.classList.remove('indeterminate');
+                        progressBar.style.width = `${Math.max(8, Math.min(100, percent))}%`;
+                    } else {
+                        progressBar.classList.add('indeterminate');
+                        progressBar.style.width = '';
+                    }
+                } else {
+                    progressWrap.classList.remove('visible');
+                    progressBar.classList.remove('indeterminate');
+                    progressBar.style.width = '0%';
+                }
+            }
 
             function resolveImageHost(parsedUrl) {
                 const rawHost = parsedUrl.hostname.toLowerCase();
@@ -368,6 +595,7 @@
             }
 
             async function detectChapterImages(meta) {
+                setLoadingState(true, 15);
                 const existsFirst = await checkImageExists(buildPageUrl(meta, 1));
                 if (!existsFirst) return [];
 
@@ -375,6 +603,7 @@
                 let high = 16;
                 while (high <= MAX_PAGES_LIMIT && await checkImageExists(buildPageUrl(meta, high))) {
                     maxFound = high;
+                    setLoadingState(true, Math.min(68, 20 + (maxFound / MAX_PAGES_LIMIT) * 48));
                     high *= 2;
                 }
 
@@ -382,6 +611,7 @@
                 let right = Math.min(high - 1, MAX_PAGES_LIMIT);
                 while (low <= right) {
                     const mid = Math.floor((low + right) / 2);
+                    setLoadingState(true, 80);
                     if (await checkImageExists(buildPageUrl(meta, mid))) {
                         maxFound = mid;
                         low = mid + 1;
@@ -390,6 +620,7 @@
                     }
                 }
 
+                setLoadingState(true, 100);
                 const list = [];
                 for (let i = 1; i <= maxFound; i++) {
                     list.push(buildPageUrl(meta, i));
@@ -402,24 +633,26 @@
             }
 
             async function startLoading(rawInput) {
-                const meta = parseChapterInput(rawInput);
+                dropdown.classList.remove('open');
+                const trimmed = rawInput.trim();
+                const meta = parseChapterInput(trimmed);
                 if (!meta) {
-                    statusMsg.textContent = 'URL không hợp lệ.';
+                    setLoadingState(false);
+                    triggerInputError();
                     return;
                 }
 
-                loadBtn.disabled = true;
-                statusMsg.textContent = '...';
-
+                setLoadingState(true, null);
                 const images = await detectChapterImages(meta);
-                loadBtn.disabled = false;
 
                 if (images.length === 0) {
-                    statusMsg.textContent = 'Không có dữ liệu.';
+                    setLoadingState(false);
+                    triggerInputError();
                     return;
                 }
 
-                statusMsg.textContent = '';
+                saveUrlToHistory(trimmed);
+                setLoadingState(false);
                 openBookReader(meta, images);
             }
 
@@ -766,9 +999,22 @@
                 renderSpread();
             }
 
+            urlInput.addEventListener('focus', renderDropdown);
+            urlInput.addEventListener('input', renderDropdown);
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.search-box-wrap')) {
+                    dropdown.classList.remove('open');
+                }
+            });
+
             loadBtn.addEventListener('click', () => startLoading(urlInput.value));
             urlInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') startLoading(urlInput.value);
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    startLoading(urlInput.value);
+                } else if (e.key === 'Escape') {
+                    dropdown.classList.remove('open');
+                }
             });
         })();
     </script>
