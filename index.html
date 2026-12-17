@@ -242,10 +242,12 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 10px;
             z-index: 1000000;
         }
 
-        #tm-dock-toggle {
+        #tm-dock-toggle,
+        #tm-btn-fullscreen {
             width: 40px;
             height: 40px;
             padding: 0;
@@ -264,11 +266,20 @@
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
             -webkit-tap-highlight-color: transparent;
         }
+        #tm-btn-fullscreen {
+            font-size: 18px;
+        }
         #tm-dock-toggle:hover,
-        #tm-dock-toggle.open {
+        #tm-dock-toggle.open,
+        #tm-btn-fullscreen:hover {
             background: #2c313c;
             color: #ffffff;
             border-color: rgba(255, 255, 255, 0.28);
+        }
+        #tm-btn-fullscreen.active {
+            background: #1877f2;
+            color: #ffffff;
+            border-color: #4f9cf9;
         }
 
         .tm-dock-menu {
@@ -276,8 +287,8 @@
             width: 100%;
             flex-direction: column;
             align-items: center;
-            gap: 20px;
-            margin-top: 12px;
+            gap: 14px;
+            margin-top: 2px;
         }
         .tm-dock-menu.open {
             display: flex;
@@ -457,10 +468,6 @@
             border-color: #3f4654;
             color: #dce3f0;
         }
-        #tm-book-controls button#tm-btn-fullscreen.active {
-            background: #1877f2;
-            border-color: #4f9cf9;
-        }
 
         .tm-page-jump-wrap {
             display: flex;
@@ -498,15 +505,19 @@
 
         @media (max-width: 600px) {
             .tm-right-dock,
-            #tm-dock-toggle {
+            #tm-dock-toggle,
+            #tm-btn-fullscreen {
                 width: 36px;
                 height: 36px;
             }
             #tm-dock-toggle {
                 font-size: 18px;
             }
+            #tm-btn-fullscreen {
+                font-size: 16px;
+            }
             .tm-dock-menu {
-                gap: 20px;
+                gap: 14px;
             }
             #tm-book-close {
                 width: 36px;
@@ -831,6 +842,12 @@
                 dockToggle.textContent = '⋮';
                 dockToggle.setAttribute('aria-label', 'Menu');
 
+                const btnFullscreen = document.createElement('button');
+                btnFullscreen.id = 'tm-btn-fullscreen';
+                btnFullscreen.type = 'button';
+                btnFullscreen.textContent = '⛶';
+                btnFullscreen.setAttribute('aria-label', 'Toàn màn hình');
+
                 const dockMenu = document.createElement('div');
                 dockMenu.className = 'tm-dock-menu';
 
@@ -885,14 +902,9 @@
 
                 jumpWrap.append(pageInput, pageTotal);
 
-                const btnFullscreen = document.createElement('button');
-                btnFullscreen.id = 'tm-btn-fullscreen';
-                btnFullscreen.type = 'button';
-                btnFullscreen.textContent = '⛶';
-
-                controls.append(btnPrevChap, btnNextChap, jumpWrap, btnFullscreen);
+                controls.append(btnPrevChap, btnNextChap, jumpWrap);
                 dockMenu.append(closeBtn, controls);
-                rightDock.append(dockToggle, dockMenu);
+                rightDock.append(dockToggle, btnFullscreen, dockMenu);
                 overlay.append(leftEdgeZone, rightEdgeZone, stage, rightDock);
                 document.body.appendChild(overlay);
 
