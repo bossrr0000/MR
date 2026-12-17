@@ -653,7 +653,7 @@
             function setLoadingState(active, percent = null) {
                 loadBtn.disabled = active;
                 loadBtn.classList.toggle('is-loading', active);
-                btnLabel.textContent = active ? '' : 'OK';
+                btnLabel.textContent = active ? '👍' : 'OK';
 
                 if (active) {
                     progressWrap.classList.add('visible');
